@@ -11,6 +11,7 @@ import { fetchStockData, fetchYahooQuote, cachedPredictions, cachedCommodities, 
 import { getPolygonWallet, getUsdcBalance, getPusdBalance, createApiKey, getOrderBook, checkAllowance, approveUsdc, checkTxStatus, redeemPositions, checkRedeemStatus, sweepUsdc, fetchUserActivity, fetchAccountValue, getMarketWinner, migrateToV2, ensureCtfApprovedForV2, getCtfBalance } from '../services/polymarket.js';
 import { predictDepositWallet, deployDepositWallet, transferPusdToDepositWallet, setupDepositWalletAllowances } from '../services/polymarket-deposit-wallet.js';
 import { decrypt } from '../services/crypto.js';
+import { resolvePolymarketBuilderConfig } from '../services/polymarket-builder-config.js';
 
 // Agent 综述缓存（15 分钟）
 let _briefCache = { text: null, agent: null, ts: 0 };
@@ -330,6 +331,10 @@ export async function registerStockRoutes(fastify) {
     if (funder) {
       clientOpts.signatureType = v2.SignatureTypeV2.POLY_1271;  // = 3
       clientOpts.funderAddress = funder;
+    }
+    const builderConfig = resolvePolymarketBuilderConfig(process.env);
+    if (builderConfig) {
+      clientOpts.builderConfig = builderConfig;
     }
     const client = new v2.ClobClient(clientOpts);
     client.__provider = provider; // for _releaseClob cleanup
